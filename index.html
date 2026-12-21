@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shop</title>
+<meta name="description" content="Handmade cards, prints and crafts. Trade enquiries welcome.">
+<meta name="theme-color" content="#f3efe6">
+
+<!-- ════════════════════ CONTENT SECURITY POLICY ════════════════════
+     Starts from nothing and opens only what the shop needs: its own files,
+     and the enquiry form's single endpoint. No CDNs, no analytics, no inline
+     script or style. Buying opens Stripe's own checkout page by an ordinary
+     link, so no payment code ever runs on this site.
+     frame-ancestors can't be set in a meta tag; see _headers. -->
+<meta http-equiv="Content-Security-Policy" content="
+  default-src 'none';
+  script-src 'self';
+  style-src 'self';
+  img-src 'self';
+  font-src 'self';
+  connect-src 'self' https://api.web3forms.com;
+  form-action 'none';
+  base-uri 'none';
+  object-src 'none';
+  frame-src 'none';
+  media-src 'none';
+  worker-src 'none';
+  manifest-src 'none';
+  upgrade-insecure-requests;">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+<script src="config.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <a class="wordmark" href="#/" id="wordmark">Shop</a>
+  <nav aria-label="Main">
+    <a href="#/" data-nav="shop">Shop</a>
+    <a href="#/trade" data-nav="trade">Trade</a>
+    <a href="#/about" data-nav="about">About</a>
+  </nav>
+</header>
+
+<div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
+
+<main id="main" tabindex="-1">
+
+  <!-- ── SHOP ─────────────────────────────────────────────── -->
+  <section class="view" id="view-shop" hidden>
+    <div class="hero">
+      <h1 class="hero-title" id="tagline"></h1>
+    </div>
+    <div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
+    <ul class="grid" id="grid"></ul>
+    <p class="empty" id="empty" hidden>Nothing here yet. New things are on the way.</p>
+  </section>
+
+  <!-- ── PRODUCT ──────────────────────────────────────────── -->
+  <section class="view" id="view-product" hidden>
+    <a class="back" href="#/">← All products</a>
+    <article class="product">
+      <div class="product-photos">
+        <img class="product-main" id="p-main" alt="">
+        <div class="thumbs" id="p-thumbs"></div>
+      </div>
+      <div class="product-info">
+        <p class="kicker" id="p-cat"></p>
+        <h1 class="product-name" id="p-name"></h1>
+        <p class="price" id="p-price"></p>
+        <p class="stock" id="p-stock"></p>
+        <div class="product-desc" id="p-desc"></div>
+        <div class="actions">
+          <a class="btn btn-buy" id="p-buy" href="#" hidden>Buy now</a>
+          <a class="btn btn-ghost" id="p-ask" href="#/trade">Ask about stock</a>
+        </div>
+        <div class="trade-box" id="p-trade" hidden>
+          <p class="kicker">Trade</p>
+          <p id="p-trade-text"></p>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ── TRADE ────────────────────────────────────────────── -->
+  <section class="view" id="view-trade" hidden>
+    <h1 class="page-title" id="trade-heading"></h1>
+    <div class="trade-intro" id="trade-intro"></div>
+
+    <h2 class="sub">Trade price list</h2>
+    <div class="table-wrap">
+      <table class="trade-table">
+        <thead><tr><th scope="col">Product</th><th scope="col">Retail</th><th scope="col">Trade</th><th scope="col">Minimum</th><th scope="col">Stock</th></tr></thead>
+        <tbody id="trade-rows"></tbody>
+      </table>
+    </div>
+
+    <h2 class="sub" id="enquire">Make an enquiry</h2>
+    <form class="enquiry" id="enquiry" novalidate>
+      <div class="field-row">
+        <label>Your name<input name="name" autocomplete="name" required maxlength="120"></label>
+        <label>Shop or business<input name="business" autocomplete="organization" maxlength="160"></label>
+      </div>
+      <div class="field-row">
+        <label>Email<input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+        <label>Town or city<input name="town" autocomplete="address-level2" maxlength="120"></label>
+      </div>
+      <label>I'm interested in
+        <select name="kind">
+          <option>Wholesale for my shop</option>
+          <option>Checking stock of a product</option>
+          <option>Something custom</option>
+          <option>Something else</option>
+        </select>
+      </label>
+      <label>Message<textarea name="message" rows="6" required maxlength="4000" id="enquiry-message"></textarea></label>
+      <label class="honey" aria-hidden="true">Leave this empty<input name="botcheck" tabindex="-1" autocomplete="off"></label>
+      <button class="btn btn-buy" type="submit" id="enquiry-send">Send enquiry</button>
+      <p class="form-status" id="enquiry-status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <!-- ── ABOUT ────────────────────────────────────────────── -->
+  <section class="view" id="view-about" hidden>
+    <h1 class="page-title" id="about-heading"></h1>
+    <div class="about-body" id="about-body"></div>
+    <ul class="about-links" id="about-links"></ul>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <span id="foot-name"></span>
+  <span>Secure checkout by Stripe</span>
+  <a href="#/trade">Trade enquiries</a>
+</footer>
+</body>
+</html>

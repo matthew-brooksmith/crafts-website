@@ -1,0 +1,12 @@
+name: Sample: Robin Christmas card
+price: 3.50
+category: Cards
+stock: 40
+buy_link: 
+wholesale_price: 1.75
+wholesale_min: 12
+order: 1
+---
+This is a sample product to show the layout. Replace it with a real one, or delete the folder.
+
+Second paragraph: materials, size, and how it's made.

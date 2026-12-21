@@ -1,0 +1,11 @@
+name: Sample: A4 risograph print
+price: 18
+category: Prints
+stock: 8
+buy_link: 
+wholesale_price: 9
+wholesale_min: 4
+---
+This is a sample product to show the layout. Replace it with a real one, or delete the folder.
+
+Second paragraph: materials, size, and how it's made.
