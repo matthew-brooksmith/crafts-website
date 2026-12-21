@@ -49,12 +49,6 @@
       return u.protocol === "https:" || u.protocol === "mailto:" ? u.href : null;
     } catch { return null; }
   }
-  function stockLabel(p) {
-    if (p.stock === undefined) return "";
-    if (p.stock <= 0) return "Sold out";
-    if (p.stock <= 5) return `Only ${p.stock} left`;
-    return "In stock";
-  }
   function paragraphs(target, list) {
     target.replaceChildren(...(list || []).map((t) => el("p", { text: t })));
   }
@@ -99,7 +93,6 @@
   function fillStatic() {
     const name = C.name || "Shop";
     $("wordmark").textContent = name;
-    $("foot-name").textContent = `© ${new Date().getFullYear()} ${name}`;
     $("delivery-note").textContent = C.deliveryNote || "";
 
     $("trade-heading").textContent = (C.trade && C.trade.heading) || "Trade";
@@ -152,15 +145,13 @@
       return el("section", { class: "shelf" },
         el("h2", { class: "shelf-title", text: cat }),
         el("ul", { class: "grid" }, ...items.map((p, i) => {
-          const low = p.stock !== undefined && p.stock <= 5;
           return el("li", { class: "card" },
             el("a", { href: `#/p/${p.id}` },
               el("span", { class: "card-img" },
                 el("img", { src: imgSrc(p, p.images[0]), alt: p.name, loading: i < 4 ? "eager" : "lazy", decoding: "async" })),
               el("span", { class: "card-meta" },
                 el("span", { class: "card-name", text: p.name }),
-                el("span", { class: "card-price", text: money(p.price) })),
-              low ? el("span", { class: "card-note", text: stockLabel(p) }) : null));
+                el("span", { class: "card-price", text: money(p.price) }))));
         })));
     }));
   }
@@ -184,8 +175,8 @@
     $("p-cat").textContent = p.category || "";
     $("p-name").textContent = p.name;
     $("p-price").textContent = money(p.price);
-    $("p-stock").textContent = stockLabel(p);
-    $("p-stock").className = "stock" + (available(p) ? "" : " out");
+    $("p-stock").textContent = available(p) ? "" : "Sold out";
+    $("p-stock").hidden = available(p);
     paragraphs($("p-desc"), p.description);
 
     const add = $("p-add");
@@ -314,17 +305,23 @@
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(get("email"))) return say("err", "That email address doesn't look right.");
       if (Date.now() - lastSent < 30000) return say("info", "That's just been sent. Give it a moment before sending another.");
       if (sent >= 3) return say("info", "Thanks, we've got your messages and will be in touch.");
-      const token = captcha ? captcha.token() : "";
-      if (!token) return say("err", captcha && captcha.unavailable()
-        ? "The spam check couldn't load. Please turn off any blocker for this page, or try again later."
-        : "Please tick the box to show you're not a robot.");
       if (!C.web3formsKey) return say("info", "The enquiry form isn't connected yet. Please try again soon.");
+      if (!captcha) return say("err", "The spam check couldn't load. Please try again later.");
       const items = [...new Set(fd.getAll("item").map(String).filter(Boolean))]
         .map((id) => byId(id)).filter(Boolean).map((p) => p.name);
 
       btn.disabled = true;
       btn.textContent = "Sending…";
       try {
+        let token;
+        try {
+          token = await captcha.execute();         // invisible; a puzzle only if needed
+        } catch (err) {
+          say(err.code === "cancelled" ? "info" : "err", err.code === "cancelled"
+            ? "Not sent. Press Send enquiry again when you're ready."
+            : "The spam check couldn't load. Please turn off any blocker for this page, or try again later.");
+          return;
+        }
         const r = await fetch("https://api.web3forms.com/submit", {
           method: "POST",
           headers: { "Content-Type": "application/json", Accept: "application/json" },

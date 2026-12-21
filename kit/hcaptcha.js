@@ -14,14 +14,20 @@
           style-src   'self' https://hcaptcha.com https://*.hcaptcha.com;
           connect-src ... https://hcaptcha.com https://*.hcaptcha.com;
 
+   It runs invisibly: nothing is drawn on the page. The check happens when
+   the visitor presses the form's button, and only a visitor hCaptcha finds
+   suspicious is shown a puzzle, in a pop-up.
+
    Use, from a site's own script:
 
      const captcha = SiteKitCaptcha.mount(document.getElementById("captcha"));
-     ...
-     const token = captcha.token();        // "" until the visitor solves it
+     ...on submit:
+     const token = await captcha.execute();   // throws if it can't be done
      payload["h-captcha-response"] = token;
-     ...
-     captcha.reset();                      // after a send, success or not
+     ...after the send, success or not:
+     captcha.reset();
+
+   The container is any empty element inside the form; it stays invisible.
 
    hCaptcha's script is only fetched when a form with a captcha is on the
    page, so pages without one make no third-party requests at all.
@@ -49,18 +55,28 @@
 
   function mount(container) {
     let widget = null;
-    let failed = false;
-    load()
-      .then((h) => { widget = h.render(container, { sitekey: SITEKEY }); })
-      .catch(() => { failed = true; });
+    const rendered = load().then((h) => {
+      widget = h.render(container, { sitekey: SITEKEY, size: "invisible" });
+      return h;
+    });
+    rendered.catch(() => {});   // reported by execute() instead
     return {
-      token() {
-        if (widget === null || !window.hcaptcha) return "";
-        return window.hcaptcha.getResponse(widget) || "";
+      // Runs the check; resolves with the token, or rejects with
+      // err.code "unavailable" (hCaptcha couldn't load: offline or blocked)
+      // or "cancelled" (the visitor closed the puzzle).
+      async execute() {
+        let h;
+        try { h = await rendered; } catch {
+          throw Object.assign(new Error("hCaptcha unavailable"), { code: "unavailable" });
+        }
+        try {
+          const { response } = await h.execute(widget, { async: true });
+          return response;
+        } catch (e) {
+          throw Object.assign(new Error(String(e)), { code: e === "challenge-closed" ? "cancelled" : "unavailable" });
+        }
       },
       reset() { if (widget !== null && window.hcaptcha) window.hcaptcha.reset(widget); },
-      // true if hCaptcha couldn't be reached (blocked by an extension, offline)
-      unavailable() { return failed; },
     };
   }
 
