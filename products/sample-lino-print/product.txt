@@ -1,4 +1,4 @@
-name: Sample: A4 risograph print
+name: Sample: A4 lino print
 price: 18
 category: Prints
 stock: 8

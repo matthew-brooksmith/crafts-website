@@ -66,7 +66,7 @@
     const track = $("marquee");
     if (phrases.length) {
       for (let i = 0; i < 2; i++)
-        for (const t of phrases) track.append(el("span", { text: t }), el("span", { class: "star", text: "✺" }));
+        for (const t of phrases) track.append(el("span", { text: t }), el("span", { class: "star", text: "❦" }));
     } else {
       track.parentElement.hidden = true;
     }

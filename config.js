@@ -8,12 +8,12 @@
    typed here can turn into code on the page.
    ══════════════════════════════════════════════════════════════════════ */
 const CONFIG = {
-  name:    "Studio Name",              // the wordmark, top-left
-  tagline: "Cards, prints & small things, made by hand.",
+  name:    "Deeds",                    // the wordmark, top-left
+  tagline: "Lino-printed cards & small things, made by hand.",
 
   // The scrolling strip under the header. One phrase per string.
   marquee: [
-    "Handmade in small batches",
+    "Hand-carved, hand-printed",
     "Free UK delivery over £30",
     "Stockists welcome: trade prices inside",
   ],
@@ -40,7 +40,7 @@ const CONFIG = {
   about: {
     heading: "About",
     body: [
-      "Every card and craft here is designed, printed and finished by hand in a small studio.",
+      "Every card is carved into lino, inked and pulled by hand, one print at a time, so no two are quite the same.",
       "Rewrite this in your own words.",
     ],
     // Only https and mailto links are accepted; anything else is dropped.
