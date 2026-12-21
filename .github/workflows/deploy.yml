@@ -35,7 +35,7 @@ jobs:
     if: github.event.repository.name != 'site-kit'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false   # nothing here needs to push
 
