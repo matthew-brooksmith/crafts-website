@@ -1,0 +1,8 @@
+# Cloudflare Worker settings for the checkout. See README.md in this folder.
+name = "shop-checkout"
+main = "checkout.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# The shop's public address, with a trailing slash. Not a secret.
+SITE_URL = "https://matthew-brooksmith.github.io/crafts-website/"

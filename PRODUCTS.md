@@ -16,11 +16,8 @@ products/
 ```
 name: Robin Christmas card
 price: 3.50
-category: Cards
+category: Lino-printed cards
 stock: 40
-buy_link: https://buy.stripe.com/...
-wholesale_price: 1.75
-wholesale_min: 12
 ---
 Hand-printed robin on recycled card, with a kraft envelope.
 
@@ -31,18 +28,13 @@ A second paragraph, if you like.
 |---|---|---|
 | `name` | yes | The product name |
 | `price` | yes | Retail price in pounds, e.g. `3.50` |
-| `category` | no | e.g. Cards, Prints, Ceramics |
-| `stock` | no | How many are left. `0` shows "Sold out" |
-| `buy_link` | no | The Stripe payment link for this product |
-| `wholesale_price` | no | Trade price per item |
-| `wholesale_min` | no | Minimum trade order |
-| `wholesale_pack` | no | Trade pack size, if sold in packs |
+| `category` | no | The shop section it appears in, e.g. Lino-printed cards, Present tags. Set the order of sections in `config.js` |
+| `stock` | no | How many are left. At `0` it disappears from the shop; at 5 or fewer it says "Only N left" |
 | `order` | no | A number to pin products to the top (1 first) |
 | `hidden` | no | `yes` keeps it off the site without deleting it |
 
 Everything after the `---` line is the description. A blank line starts a new
 paragraph.
 
-If something's wrong (a missing price, a word where a number should be, a link
-that isn't a Stripe link), the site won't publish and the Actions tab says
+If something's wrong (a missing price, or a word where a number should be), the site won't publish and the Actions tab says
 exactly which file and line to fix.

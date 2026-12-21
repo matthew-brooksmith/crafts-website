@@ -10,9 +10,14 @@
 # own is never touched. Review with `git diff` before committing.
 set -euo pipefail
 
+# Everything is inside main(), which bash reads in full before running, so
+# this script can safely overwrite itself with the new kit/sync.sh.
+main() {
+
 SHARED=(
   kit/build.py
   kit/fetch-fonts.py
+  kit/hcaptcha.js
   kit/sync.sh
   kit/VERSION
   .github/workflows/deploy.yml
@@ -41,3 +46,6 @@ for f in "${SHARED[@]}"; do
   cp "$SRC/$f" "$SITE/$f"
 done
 echo "site-kit $OLD → $(cat "$SITE/kit/VERSION"). Check 'git diff', preview with 'python3 kit/build.py --serve', then commit."
+}
+main "$@"
+exit

@@ -5,25 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Deeds</title>
 <meta name="description" content="Lino-printed cards and handmade crafts. Trade enquiries welcome.">
-<meta name="theme-color" content="#fbf7f2">
+<meta name="theme-color" content="#f6dcd8">
 
 <!-- ════════════════════ CONTENT SECURITY POLICY ════════════════════
      Starts from nothing and opens only what the shop needs: its own files,
-     and the enquiry form's single endpoint. No CDNs, no analytics, no inline
-     script or style. Buying opens Stripe's own checkout page by an ordinary
-     link, so no payment code ever runs on this site.
+     the enquiry form's endpoint, hCaptcha (the trade form's spam check,
+     loaded only on that page), and the checkout worker (on workers.dev)
+     that hands the basket to Stripe. No CDNs, no analytics, no inline
+     script or style. Card details are only ever typed on Stripe's own page.
      frame-ancestors can't be set in a meta tag; see _headers. -->
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'self';
-  style-src 'self';
+  script-src 'self' https://hcaptcha.com https://*.hcaptcha.com;
+  style-src 'self' https://hcaptcha.com https://*.hcaptcha.com;
   img-src 'self';
   font-src 'self';
-  connect-src 'self' https://api.web3forms.com;
+  connect-src 'self' https://api.web3forms.com https://*.workers.dev https://hcaptcha.com https://*.hcaptcha.com;
   form-action 'none';
   base-uri 'none';
   object-src 'none';
-  frame-src 'none';
+  frame-src https://hcaptcha.com https://*.hcaptcha.com;
   media-src 'none';
   worker-src 'none';
   manifest-src 'none';
@@ -34,6 +35,7 @@
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="style.css">
 <script src="config.js" defer></script>
+<script src="kit/hcaptcha.js" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body>
@@ -45,26 +47,22 @@
     <a href="#/" data-nav="shop">Shop</a>
     <a href="#/trade" data-nav="trade">Trade</a>
     <a href="#/about" data-nav="about">About</a>
+    <a href="#/basket" data-nav="basket">Basket<span class="count" id="basket-count" hidden></span></a>
   </nav>
 </header>
 
-<div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
-
 <main id="main" tabindex="-1">
 
-  <!-- ── SHOP ─────────────────────────────────────────────── -->
+  <!-- ── SHOP: every available product, grouped by category ── -->
   <section class="view" id="view-shop" hidden>
-    <div class="hero">
-      <h1 class="hero-title" id="tagline"></h1>
-    </div>
-    <div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
-    <ul class="grid" id="grid"></ul>
-    <p class="empty" id="empty" hidden>Nothing here yet. New things are on the way.</p>
+    <h1 class="visually-hidden">Shop</h1>
+    <div id="sections"></div>
+    <p class="empty" id="empty" hidden>Nothing available just now. New prints are on the way.</p>
   </section>
 
   <!-- ── PRODUCT ──────────────────────────────────────────── -->
   <section class="view" id="view-product" hidden>
-    <a class="back" href="#/">← All products</a>
+    <a class="back" href="#/">← Back to the shop</a>
     <article class="product">
       <div class="product-photos">
         <img class="product-main" id="p-main" alt="">
@@ -77,15 +75,32 @@
         <p class="stock" id="p-stock"></p>
         <div class="product-desc" id="p-desc"></div>
         <div class="actions">
-          <a class="btn btn-buy" id="p-buy" href="#" hidden>Buy now</a>
-          <a class="btn btn-ghost" id="p-ask" href="#/trade">Ask about stock</a>
+          <button class="btn btn-buy" type="button" id="p-add">Add to basket</button>
+          <a class="btn btn-ghost" id="p-view-basket" href="#/basket" hidden>View basket</a>
         </div>
-        <div class="trade-box" id="p-trade" hidden>
-          <p class="kicker">Trade</p>
-          <p id="p-trade-text"></p>
-        </div>
+        <p class="trade-note">Buying for a shop? <a href="#/trade">Make a trade enquiry</a></p>
       </div>
     </article>
+  </section>
+
+  <!-- ── BASKET ───────────────────────────────────────────── -->
+  <section class="view" id="view-basket" hidden>
+    <h1 class="page-title">Basket</h1>
+    <ul class="basket" id="basket-lines"></ul>
+    <p class="empty" id="basket-empty" hidden>Your basket is empty. <a href="#/">Back to the shop</a></p>
+    <div class="basket-foot" id="basket-foot" hidden>
+      <p class="subtotal"><span>Subtotal</span> <span id="basket-total"></span></p>
+      <p class="small" id="delivery-note"></p>
+      <button class="btn btn-buy" type="button" id="checkout">Checkout</button>
+      <p class="form-status" id="checkout-status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- ── THANKS (Stripe returns here after paying) ────────── -->
+  <section class="view" id="view-thanks" hidden>
+    <h1 class="page-title">Thank you</h1>
+    <div class="about-body"><p>Your order is in. Stripe has emailed your receipt, and we'll let you know when it's posted.</p></div>
+    <p><a href="#/">Back to the shop</a></p>
   </section>
 
   <!-- ── TRADE ────────────────────────────────────────────── -->
@@ -93,15 +108,6 @@
     <h1 class="page-title" id="trade-heading"></h1>
     <div class="trade-intro" id="trade-intro"></div>
 
-    <h2 class="sub">Trade price list</h2>
-    <div class="table-wrap">
-      <table class="trade-table">
-        <thead><tr><th scope="col">Product</th><th scope="col">Retail</th><th scope="col">Trade</th><th scope="col">Minimum</th><th scope="col">Stock</th></tr></thead>
-        <tbody id="trade-rows"></tbody>
-      </table>
-    </div>
-
-    <h2 class="sub" id="enquire">Make an enquiry</h2>
     <form class="enquiry" id="enquiry" novalidate>
       <div class="field-row">
         <label>Your name<input name="name" autocomplete="name" required maxlength="120"></label>
@@ -111,16 +117,14 @@
         <label>Email<input name="email" type="email" autocomplete="email" required maxlength="200"></label>
         <label>Town or city<input name="town" autocomplete="address-level2" maxlength="120"></label>
       </div>
-      <label>I'm interested in
-        <select name="kind">
-          <option>Wholesale for my shop</option>
-          <option>Checking stock of a product</option>
-          <option>Something custom</option>
-          <option>Something else</option>
-        </select>
-      </label>
-      <label>Message<textarea name="message" rows="6" required maxlength="4000" id="enquiry-message"></textarea></label>
+      <fieldset class="items">
+        <legend>Which designs are you interested in?</legend>
+        <div id="item-rows"></div>
+        <button class="link-btn add-item" type="button" id="add-item">+ item</button>
+      </fieldset>
+      <label>Message<textarea name="message" rows="6" required maxlength="4000" id="enquiry-message" placeholder="Roughly how many, when you'd need them, and anything else we should know."></textarea></label>
       <label class="honey" aria-hidden="true">Leave this empty<input name="botcheck" tabindex="-1" autocomplete="off"></label>
+      <div class="captcha" id="captcha"></div>
       <button class="btn btn-buy" type="submit" id="enquiry-send">Send enquiry</button>
       <p class="form-status" id="enquiry-status" role="status" aria-live="polite"></p>
     </form>

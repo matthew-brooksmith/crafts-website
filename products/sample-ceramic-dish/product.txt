@@ -2,7 +2,6 @@ name: Sample: Little trinket dish
 price: 12
 category: Gifts
 stock: 5
-buy_link: 
 ---
 This is a sample product to show the layout. Replace it with a real one, or delete the folder.
 

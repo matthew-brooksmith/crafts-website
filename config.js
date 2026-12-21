@@ -8,24 +8,26 @@
    typed here can turn into code on the page.
    ══════════════════════════════════════════════════════════════════════ */
 const CONFIG = {
-  name:    "Deeds",                    // the wordmark, top-left
-  tagline: "Lino-printed cards & small things, made by hand.",
-
-  // The scrolling strip under the header. One phrase per string.
-  marquee: [
-    "Hand-carved, hand-printed",
-    "Free UK delivery over £30",
-    "Stockists welcome: trade prices inside",
-  ],
-
+  name: "Deeds",          // the wordmark, top-left (shown in capitals)
   currency: "£",
+
+  // ── Shop sections ───────────────────────────────────────────────────
+  // The shop is one page, grouped by each product's "category". List the
+  // categories here in the order they should appear; any others follow.
+  sectionOrder: ["Lino-printed cards", "Present tags", "Prints", "Gifts"],
+
+  // ── Basket and checkout ─────────────────────────────────────────────
+  // The address of the checkout worker (see worker/README.md). Until it's
+  // set, the basket works but Checkout says payments aren't switched on.
+  checkoutUrl: "",
+  deliveryNote: "Delivery is added at checkout.",
 
   // ── Trade (wholesale) ───────────────────────────────────────────────
   trade: {
-    heading: "Stock us in your shop",
+    heading: "Stock Deeds in your shop",
     intro: [
-      "Independent shops, galleries and cafés: everything here is available at trade prices.",
-      "Tell us what you're after and we'll confirm stock, lead times and delivery. No account needed.",
+      "Independent shops, galleries and cafés: we'd love to hear from you.",
+      "Tell us which designs you're interested in and roughly how many, and we'll reply with trade terms, stock and lead times.",
     ],
   },
 

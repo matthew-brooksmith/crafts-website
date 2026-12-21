@@ -1,11 +1,7 @@
 name: Sample: Gift tags, pack of 6
 price: 5
-category: Cards
+category: Present tags
 stock: 25
-buy_link: 
-wholesale_price: 2.50
-wholesale_min: 10
-wholesale_pack: 6
 ---
 This is a sample product to show the layout. Replace it with a real one, or delete the folder.
 
